@@ -1,0 +1,108 @@
+roomCode=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');
+  codeBox.innerText=roomCode;
+  if(peer)peer.destroy();peer=new Peer('neon-tank-'+roomCode);
+  peer.on('connection',cn=>{conn=cn;setup('host')});
+}
+function showJoin(){hideAll();joinScreen.style.display='flex';codeInput.value=''}
+function joinRoom(){
+  const code=codeInput.value.trim().toUpperCase();if(code.length<4)return;roomCode=code;
+  if(peer)peer.destroy();peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect('neon-tank-'+roomCode);setup('guest')});
+}
+function setup(role){
+  conn.on('open',()=>initMatch(role));
+  conn.on('data',d=>{
+    if(d.pos){t2.x=VW-d.pos.x;t2.y=VH-d.pos.y;t2.a=d.pos.a+Math.PI}
+    if(d.shot)bullets.push({x:VW-d.shot.x,y:VH-d.shot.y,vx:-d.shot.vx,vy:-d.shot.vy,own:2,b:1});
+    if(d.hit){t1.hp--;if(t1.hp<=0)end(false)}
+  });
+  conn.on('close',()=>{alert('Соперник вышел');back()});
+}
+
+function shoot(t){
+  if(t.cd>0mode==='menu'mode==='over')return;
+  t.cd=25;
+  const bx=t.x+Math.cos(t.a)*22,by=t.y+Math.sin(t.a)*22,vx=Math.cos(t.a)*7,vy=Math.sin(t.a)*7;
+  bullets.push({x:bx,y:by,vx,vy,own:t===t1?1:2,b:1});
+  if(conn?.open&&t===t1)conn.send({shot:{x:bx,y:by,vx,vy}});
+}
+function end(win){mode='over';fireBtn.style.display='none';winTitle.innerText=win?'🏆 ПОБЕДА!':'💥 ТАНК УНИЧТОЖЕН';winTitle.style.color=win?'#0fc':'#f36';overScreen.style.display='flex'}
+
+onkeydown=e=>{keys[e.code]=1;if(e.code==='Space')shoot(t1)};
+onkeyup=e=>keys[e.code]=0;
+ontouchstart=e=>{
+  const touch=e.touches[0];
+  if(touch.clientX<W*.65&&e.target.id!=='fireBtn'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){
+    joy={active:1,x:touch.clientX,y:touch.clientY,dx:0,dy:0};
+  }
+};
+ontouchmove=e=>{
+  if(!joy.active)return;
+  const touch=e.touches[0];
+  joy.dx=touch.clientX-joy.x;joy.dy=touch.clientY-joy.y;
+};
+ontouchend=()=>{joy.active=0;joy.dx=0;joy.dy=0};
+
+function hitWall(x,y,r){return walls.some(w=>x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)}
+
+function update(){
+  if(mode==='menu'||mode==='over')return;
+  if(t1.cd>0)t1.cd--;if(t2.cd>0)t2.cd--;
+
+  let mx=0,my=0;
+  if(keys['ArrowLeft']keys['KeyA'])mx=-1;if(keys['ArrowRight']keys['KeyD'])mx=1;
+  if(keys['ArrowUp']keys['KeyW'])my=-1;if(keys['ArrowDown']keys['KeyS'])my=1;
+  if(joy.active&&Math.hypot(joy.dx,joy.dy)>8){const a=Math.atan2(joy.dy,joy.dx);mx=Math.cos(a);my=Math.sin(a)}
+  if(mx||my){
+    t1.a=Math.atan2(my,mx);
+    const nx=Math.max(18,Math.min(VW-18,t1.x+mx*3)),ny=Math.max(18,Math.min(VH-18,t1.y+my*3));
+    if(!hitWall(nx,t1.y,15))t1.x=nx;
+    if(!hitWall(t1.x,ny,15))t1.y=ny;
+  }
+  if(conn?.open)conn.send({pos:{x:t1.x,y:t1.y,a:t1.a}});
+
+  if(mode==='bot'){
+    const a=Math.atan2(t1.y-t2.y,t1.x-t2.x);t2.a=a;
+    const nx=t2.x+Math.cos(a)*1.6,ny=t2.y+Math.sin(a)*1.6;
+    if(!hitWall(nx,t2.y,15))t2.x=nx;if(!hitWall(t2.x,ny,15))t2.y=ny;
+    if(Math.random()<.03)shoot(t2);
+  }
+
+  bullets=bullets.filter(b=>{
+    b.x+=b.vx;b.y+=b.vy;
+    if(b.x<5||b.x>VW-5){if(b.b--){b.vx*=-1}else return false}
+    if(b.y<5||b.y>VH-5){if(b.b--){b.vy*=-1}else return false}
+    if(hitWall(b.x,b.y,4))return false;
+    if(b.own===1&&Math.hypot(b.x-t2.x,b.y-t2.y)<18){
+      t2.hp--;if(conn?.open)conn.send({hit:1});
+      if(t2.hp<=0)end(true);return false;
+    }
+    if(b.own===2&&mode==='bot'&&Math.hypot(b.x-t1.x,b.y-t1.y)<18){
+      t1.hp--;if(t1.hp<=0)end(false);return false;
+    }
+    return true;
+  });
+}
+
+function drawTank(t){
+  ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);
+  ctx.fillStyle=t.col;ctx.fillRect(-15,-13,30,26);
+  ctx.fillStyle='#fff';ctx.fillRect(0,-3,22,6);
+  ctx.restore();
+  for(let i=0;i<t.hp;i++){ctx.fillStyle=t.col;ctx.fillRect(t.x-15+i*11,t.y-24,8,4)}
+}
+
+function draw(){
+  ctx.fillStyle='#080a14';ctx.fillRect(0,0,W,H);
+  const sc=Math.min(W/VW,H/VH);
+  ctx.save();ctx.translate((W-VW*sc)/2,(H-VH*sc)/2);ctx.scale(sc,sc);
+    ctx.strokeStyle='#181e36';ctx.lineWidth=3;ctx.strokeRect(2,2,VW-4,VH-4);
+  ctx.fillStyle='#1b223d';walls.forEach(w=>{ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle='#0fc';ctx.lineWidth=1;ctx.strokeRect(w.x,w.y,w.w,w.h)});
+  drawTank(t1);drawTank(t2);
+  ctx.fillStyle='#fc0';bullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill()});
+  ctx.restore();
+}
+function loop(){update();draw();requestAnimationFrame(loop)}loop();
+</script>
+</body>
+</html>
