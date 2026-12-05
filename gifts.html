@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🎅 Битва за Подарки</title>
+<script src="https://telegram.org"></script>
+<script src="https://cloudflare.com"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;background:#070a14;color:#fff;font-family:sans-serif;overflow:hidden;height:100vh}
+canvas{display:block;width:100vw;height:100vh}
+#hm{position:fixed;top:10px;left:10px;z-index:50;padding:7px 12px;background:#101426;border:1.5px solid #0fc;color:#0fc;border-radius:9px;font-weight:bold;text-decoration:none;font-size:14px}
+.s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:20;background:rgba(7,10,20,.94);text-align:center}
+h1{font-size:24px;margin:0 0 8px;color:#fc0}p{color:#a0a8c0;margin:0 0 14px;font-size:13px;max-width:290px}
+.b{width:240px;padding:12px;margin:4px 0;font-size:15px;font-weight:bold;color:#070a14;background:#0fc;border:none;border-radius:11px;cursor:pointer}
+.b.y{background:#fc0}.b.p{background:#f0a;color:#fff}.b.sec{background:#151c33;color:#0fc;border:2px solid #0fc}
+input{width:240px;padding:10px;font-size:22px;text-align:center;border-radius:11px;border:2px solid #0fc;background:#101426;color:#fff;margin:6px 0;letter-spacing:5px;text-transform:uppercase}
+#dp{position:fixed;bottom:14px;left:14px;z-index:30;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
+.d{background:rgba(0,255,204,.2);border:1.5px solid #0fc;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px}
+</style>
+</head>
+<body>
+<a id="hm" href="hub.html?v=7">🏠 Меню</a><canvas id="c"></canvas>
+<div id="mS" class="s">
+  <h1>🎅 БИТВА ЗА ПОДАРКИ</h1><p>ПК: стрелки/WASD • Телефон: кнопки или пальцем вдвоём</p>
+  <button class="b" onclick="st('bot')">🤖 ПРОТИВ БОТА</button>
+  <button class="b y" onclick="st('loc')">👥 ВДВОЁМ НА 1 ЭКРАНЕ</button>
+  <button class="b p" onclick="mkR()">🌐 СОЗДАТЬ КОМНАТУ</button>
+  <button class="b sec" onclick="jS.style.display='flex';mS.style.display='none'">🔑 ВОЙТИ ПО КОДУ</button>
+</div>
+<div id="wS" class="s" style="display:none">
+  <h1>КОД КОМНАТЫ</h1><div id="cSh" style="font-size:34px;font-weight:bold;color:#fc0;letter-spacing:6px;margin:8px 0">....</div>
+  <p id="nSt" style="color:#0fc">Подключение...</p><button class="b sec" onclick="location.reload()">ОТМЕНА</button>
+</div>
+<div id="jS" class="s" style="display:none">
+  <h1>ВХОД ПО КОДУ</h1><input id="cIn" maxlength="4" placeholder="ABCD"><p id="jSt" style="color:#fc0"></p>
+  <button class="b" onclick="jnR()">ПОДКЛЮЧИТЬСЯ</button><button class="b sec" onclick="location.reload()">НАЗАД</button>
+</div>
+<div id="oS" class="s" style="display:none">
+  <h1 id="oT">ПОБЕДА!</h1><p id="oP"></p><button class="b" onclick="location.reload()">ЕЩЁ РАЗ</button>
+</div>
+<div id="dp"><div></div><div class="d" ontouchstart="k.U=1" ontouchend="k.U=0">⬆️</div><div></div><div class="d" ontouchstart="k.L=1" ontouchend="k.L=0">⬅️</div><div class="d" ontouchstart="k.D=1" ontouchend="k.D=0">⬇️</div><div class="d" ontouchstart="k.R=1" ontouchend="k.R=0">➡️</div></div>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+const tch='ontouchstart' in window||navigator.maxTouchPoints>0,c=document.getElementById('c'),x=c.getContext('2d'),VW=400,VH=680;
+let W,H,gm='m',sb='bot',p1,p2,tm=45,gf=[],k={},cl=null,rm='',rl='';
+const rsz=()=>{W=c.width=innerWidth;H=c.height=innerHeight};onresize=rsz;rsz();
+const spG=()=>gf.push({x:30+Math.random()*(VW-60),y:60+Math.random()*(VH-120),v:Math.random()<.2?3:1});
+function st(m){sb=m;gm='p';['mS','wS','jS','oS'].forEach(i=>document.getElementById(i).style.display='none');if(tch&&m!=='loc')dp.style.display='grid';p1={x:120,y:520,sc:0};p2={x:280,y:160,sc:0};tm=45;gf=[];for(let i=0;i<6;i++)spG()}
+  function mkR(){mS.style.display='none';wS.style.display='flex';const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';rm=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');cSh.innerText=rm;rl='H';net(()=>{nSt.innerText='✅ Ждём друга...';cl.subscribe(gf26/${rm}/H)})}
+function jnR(){const cd=cIn.value.trim().toUpperCase();if(cd.length<4)return;rm=cd;rl='G';jSt.innerText='Входим...';net(()=>cl.subscribe(gf26/${rm}/G,()=>cl.publish(gf26/${rm}/H,'{"t":"j"}')))}
+function net(cb){cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt');cl.on('connect',cb);cl.on('message',(t,m)=>{const d=JSON.parse(m.toString());if(rl==='H'&&d.t==='j'){cl.publish(gf26/${rm}/G,'{"t":"s"}');st('H')}else if(rl==='G'&&d.t==='s')st('G');else if(d.p){p2.x=VW-d.p.x;p2.y=VH-d.p.y;p2.sc=d.p.sc}})}
+onkeydown=e=>{k[e.code]=1;if(e.code==='ArrowUp'e.code==='KeyW')k.U=1;if(e.code==='ArrowDown'e.code==='KeyS')k.D=1;if(e.code==='ArrowLeft'e.code==='KeyA')k.L=1;if(e.code==='ArrowRight'e.code==='KeyD')k.R=1};
+onkeyup=e=>{k[e.code]=0;if(e.code==='ArrowUp'e.code==='KeyW')k.U=0;if(e.code==='ArrowDown'e.code==='KeyS')k.D=0;if(e.code==='ArrowLeft'e.code==='KeyA')k.L=0;if(e.code==='ArrowRight'e.code==='KeyD')k.R=0};
+ontouchmove=e=>{if(gm!=='p'||sb!=='loc')return;const s=Math.min(W/VW,H/VH),ox=(W-VW*s)/2,oy=(H-VH*s)/2;for(let t of e.touches){const vx=(t.clientX-ox)/s,vy=(t.clientY-oy)/s;if(vy<VH/2){p2.x+=(vx-p2.x)*.25;p2.y+=(vy-p2.y)*.25}else{p1.x+=(vx-p1.x)*.25;p1.y+=(vy-p1.y)*.25}}};
+let lt=0;
+function loop(ts){
+  requestAnimationFrame(loop);const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;x.fillStyle='#070a14';x.fillRect(0,0,W,H);if(gm!=='p')return;
+  tm-=dt;if(tm<=0){gm='o';dp.style.display='none';oT.innerText=p1.sc>=p2.sc?'🎅 ПОБЕДА!':'❄️ ВРЕМЯ ВЫШЛО';oP.innerText=Ты: ${p1.sc} 🎁 | Соперник: ${p2.sc} 🎁;oS.style.display='flex';return}
+  const sp=220*dt;
+  if(sb==='loc'){if(k.KeyA)p1.x=Math.max(20,p1.x-sp);if(k.KeyD)p1.x=Math.min(VW-20,p1.x+sp);if(k.KeyW)p1.y=Math.max(40,p1.y-sp);if(k.KeyS)p1.y=Math.min(VH-40,p1.y+sp);if(k.ArrowLeft)p2.x=Math.max(20,p2.x-sp);if(k.ArrowRight)p2.x=Math.min(VW-20,p2.x+sp);if(k.ArrowUp)p2.y=Math.max(40,p2.y-sp);if(k.ArrowDown)p2.y=Math.min(VH-40,p2.y+sp)}
+  else{if(k.L)p1.x=Math.max(20,p1.x-sp);if(k.R)p1.x=Math.min(VW-20,p1.x+sp);if(k.U)p1.y=Math.max(40,p1.y-sp);if(k.D)p1.y=Math.min(VH-40,p1.y+sp)}
+  if(sb==='bot'&&gf.length){const g=gf[0],a=Math.atan2(g.y-p2.y,g.x-p2.x);p2.x+=Math.cos(a)*165*dt;p2.y+=Math.sin(a)*165*dt}
+  if(cl?.connected)cl.publish(gf26/${rm}/${rl==='H'?'G':'H'},JSON.stringify({p:p1}));
+  const s=Math.min(W/VW,H/VH);x.save();x.translate((W-VW*s)/2,(H-VH*s)/2);x.scale(s,s);
+  gf.forEach((g,i)=>{if(Math.hypot(p1.x-g.x,p1.y-g.y)<26){p1.sc+=g.v;gf.splice(i,1);spG()}else if(sb!=='H'&&sb!=='G'&&Math.hypot(p2.x-g.x,p2.y-g.y)<26){p2.sc+=g.v;gf.splice(i,1);spG()}x.font='24px sans-serif';x.textAlign='center';x.fillText(g.v>1?'⭐':'🎁',g.x,g.y+8)});
+  x.fillStyle='#0fc';x.font='bold 17px sans-serif';x.textAlign='center';x.fillText(⏱ ${Math.ceil(tm)}с | Ты: ${p1.sc} 🎁 | Соперник: ${p2.sc} 🎁,VW/2,32);
+  x.font='30px sans-serif';x.fillText('🎅',p1.x,p1.y+10);x.fillText('⛄',p2.x,p2.y+10);x.restore();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
