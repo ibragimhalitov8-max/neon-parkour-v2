@@ -1,5 +1,75 @@
-const code=(ac||codeInput.value).trim().toUpperCase();
-  if(code.length<4)return;roomCode=code;
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Неоновый Пинг-Понг</title>
+<script src="https://telegram.org"></script>
+<script src="https://unpkg.com"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;background:#080a14;overflow:hidden;font-family:sans-serif;color:#fff}
+canvas{display:block;width:100vw;height:100vh}
+.ov{position:absolute;inset:0;background:rgba(8,10,20,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:10}
+h1{font-size:30px;margin:0 0 10px;color:#0fc;text-shadow:0 0 15px #0fc}
+p{color:#a0a8c0;margin:0 0 20px;max-width:300px}
+button{width:250px;padding:14px;margin:6px 0;font-size:17px;font-weight:bold;color:#080a14;background:#0fc;border:none;border-radius:12px;cursor:pointer}
+button.sec{background:#181e36;color:#0fc;border:2px solid #0fc}
+button.pink{background:#f0a;color:#fff}
+input{width:250px;padding:12px;font-size:22px;text-align:center;border-radius:12px;border:2px solid #0fc;background:#101426;color:#fff;margin-bottom:10px;letter-spacing:4px;text-transform:uppercase}
+#codeBox{font-size:34px;font-weight:bold;color:#fc0;letter-spacing:6px;margin:10px 0 20px}
+</style>
+</head>
+<body>
+<div id="menu" class="ov">
+  <h1>НЕОНОВЫЙ ПОНГ</h1>
+  <p>Дуэль против ИИ или онлайн с другом по коду!</p>
+  <button onclick="startBot()">🤖 ПРОТИВ БОТА</button>
+  <button class="pink" onclick="createRoom()">🌐 СОЗДАТЬ КОМНАТУ</button>
+  <button class="sec" onclick="showJoin()">🔑 ВОЙТИ ПО КОДУ</button>
+</div>
+<div id="waitScreen" class="ov" style="display:none">
+  <h1>КОМНАТА СОЗДАНА</h1>
+  <p>Отправь этот код другу:</p>
+  <div id="codeBox">....</div>
+  <button class="sec" onclick="back()">ОТМЕНА</button>
+</div>
+<div id="joinScreen" class="ov" style="display:none">
+  <h1>ВХОД В ИГРУ</h1>
+  <p>Введи 4-значный код комнаты:</p>
+  <input id="codeInput" maxlength="4" placeholder="ABCD">
+  <button onclick="joinRoom()">ПОДКЛЮЧИТЬСЯ</button>
+  <button class="sec" onclick="back()">НАЗАД</button>
+</div>
+<div id="overScreen" class="ov" style="display:none">
+  <h1 id="winTitle">ПОБЕДА!</h1>
+  <p id="finalScore">Счёт: 7 : 4</p>
+  <button onclick="rematch()">СНОВА</button>
+  <button class="sec" onclick="back()">В МЕНЮ</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+const c=document.getElementById('c'),ctx=c.getContext('2d'),VW=400,VH=700;
+let W,H,mode='menu',peer=null,conn=null,roomCode='',p1X=200,p2X=200,padW=86,s1=0,s2=0,parts=[];
+let ball={x:200,y:350,vx:4,vy:5,r:9};
+function rsz(){W=c.width=innerWidth;H=c.height=innerHeight}onresize=rsz;rsz();
+function hideAll(){['menu','waitScreen','joinScreen','overScreen'].forEach(i=>document.getElementById(i).style.display='none')}
+function back(){if(peer){peer.destroy();peer=null}conn=null;mode='menu';hideAll();menu.style.display='flex'}
+function resetBall(d=1){ball.x=VW/2;ball.y=VH/2;const a=(Math.random()-.5)*1.1,s=6.2;ball.vx=Math.sin(a)*s;ball.vy=Math.cos(a)*s*d}
+function startBot(){hideAll();mode='bot';s1=0;s2=0;p1X=200;p2X=200;resetBall(1)}
+
+function createRoom(){
+  hideAll();waitScreen.style.display='flex';
+  const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  roomCode=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');
+  codeBox.innerText=roomCode;
+  if(peer)peer.destroy();peer=new Peer('neon-pong-'+roomCode);
+  peer.on('connection',cn=>{conn=cn;setup('host')});
+}
+function showJoin(){hideAll();joinScreen.style.display='flex';codeInput.value=''}
+function joinRoom(){
+  const code=codeInput.value.trim().toUpperCase();if(code.length<4)return;roomCode=code;
   if(peer)peer.destroy();peer=new Peer();
   peer.on('open',()=>{conn=peer.connect('neon-pong-'+roomCode);setup('guest')});
 }
@@ -17,16 +87,6 @@ function setup(role){
   });
   conn.on('close',()=>{alert('Соперник вышел');back()});
 }
-function shareInvite(){
-  const url=https://t.me{roomCode};
-  const txt=🏓 Вызываю на дуэль в Неоновый Пинг-Понг! Код: ${roomCode};
-  if(tg)tg.openTelegramLink(https://t.me{encodeURIComponent(url)}&text=${encodeURIComponent(txt)});
-  else{navigator.clipboard?.writeText(txt+' '+url);alert('Скопировано: '+roomCode)}
-}
-onload=()=>{
-  const p=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('room');
-  if(p){const code=p.replace('pong_','');showJoin();codeInput.value=code;joinRoom(code)}
-};
 function movePad(cx){
   const sc=Math.min(W/VW,H/VH),ox=(W-VW*sc)/2;
   p1X=Math.max(padW/2,Math.min(VW-padW/2,(cx-ox)/sc));
@@ -66,7 +126,7 @@ function draw(){
   ctx.strokeStyle='#181e36';ctx.lineWidth=3;ctx.strokeRect(2,2,VW-4,VH-4);
   ctx.setLineDash([12,12]);ctx.beginPath();ctx.moveTo(0,VH/2);ctx.lineTo(VW,VH/2);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='rgba(255,255,255,.12)';ctx.font='bold 72px sans-serif';ctx.textAlign='center';
-      ctx.fillText(s2,VW/2,VH/2-40);ctx.fillText(s1,VW/2,VH/2+95);
+  ctx.fillText(s2,VW/2,VH/2-40);ctx.fillText(s1,VW/2,VH/2+95);
   ctx.fillStyle='#f0a';ctx.fillRect(p2X-padW/2,32,padW,14);
   ctx.fillStyle='#0fc';ctx.fillRect(p1X-padW/2,VH-46,padW,14);
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();
