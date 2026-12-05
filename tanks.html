@@ -2,159 +2,75 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Кибер-Танчики</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🚀 Кибер-Танчики</title>
 <script src="https://telegram.org"></script>
-<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
-body{margin:0;background:#080a14;overflow:hidden;font-family:sans-serif;color:#fff}
+body{margin:0;background:#070a14;color:#fff;font-family:sans-serif;overflow:hidden;height:100vh}
 canvas{display:block;width:100vw;height:100vh}
-.ov{position:absolute;inset:0;background:rgba(8,10,20,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:10}
-h1{font-size:30px;margin:0 0 10px;color:#0fc;text-shadow:0 0 15px #0fc}
-p{color:#a0a8c0;margin:0 0 20px;max-width:300px}
-button{width:250px;padding:14px;margin:6px 0;font-size:17px;font-weight:bold;color:#080a14;background:#0fc;border:none;border-radius:12px;cursor:pointer}
-button.sec{background:#181e36;color:#0fc;border:2px solid #0fc}
-button.pink{background:#f0a;color:#fff}
-input{width:250px;padding:12px;font-size:22px;text-align:center;border-radius:12px;border:2px solid #0fc;background:#101426;color:#fff;margin-bottom:10px;letter-spacing:4px;text-transform:uppercase}
-#codeBox{font-size:34px;font-weight:bold;color:#fc0;letter-spacing:6px;margin:10px 0 20px}
-#fireBtn{position:absolute;bottom:25px;right:25px;width:75px;height:75px;border-radius:50%;background:rgba(255,0,170,.35);border:2px solid #f0a;color:#fff;font-size:28px;display:none;align-items:center;justify-content:center;z-index:5}
+#hm{position:fixed;top:10px;left:10px;z-index:50;padding:7px 12px;background:#101426;border:1.5px solid #0fc;color:#0fc;border-radius:9px;font-weight:bold;text-decoration:none;font-size:14px}
+.s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:20;background:rgba(7,10,20,.94);text-align:center}
+h1{font-size:24px;margin:0 0 8px;color:#0fc}p{color:#a0a8c0;margin:0 0 14px;font-size:13px;max-width:290px}
+.b{width:240px;padding:12px;margin:4px 0;font-size:15px;font-weight:bold;color:#070a14;background:#0fc;border:none;border-radius:11px;cursor:pointer}
+.b.p{background:#f0a;color:#fff}.b.sec{background:#151c33;color:#0fc;border:2px solid #0fc}
+input{width:240px;padding:10px;font-size:22px;text-align:center;border-radius:11px;border:2px solid #0fc;background:#101426;color:#fff;margin:6px 0;letter-spacing:5px;text-transform:uppercase}
+#dp{position:fixed;bottom:14px;left:14px;z-index:30;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
+.d{background:rgba(0,255,204,.2);border:1.5px solid #0fc;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px}
+#fb{position:fixed;bottom:24px;right:18px;width:66px;height:66px;border-radius:50%;background:rgba(255,0,170,.35);border:2px solid #f0a;font-size:26px;display:none;align-items:center;justify-content:center;z-index:30}
 </style>
 </head>
 <body>
-<div id="menu" class="ov">
-  <h1>КИБЕР-ТАНЧИКИ</h1>
-  <p>Слева — джойстик, справа — огонь! Снаряды рикошетят от стен.</p>
-  <button id="bBot">🤖 ПРОТИВ БОТА</button>
-  <button id="bCreate" class="pink">🌐 СОЗДАТЬ КОМНАТУ</button>
-  <button id="bJoin" class="sec">🔑 ВОЙТИ ПО КОДУ</button>
+<a id="hm" href="hub.html?v=7">🏠 Меню</a><canvas id="c"></canvas>
+<div id="mS" class="s">
+  <h1>🚀 КИБЕР-ТАНЧИКИ</h1><p>ПК: WASD/стрелки + Пробел • Телефон: кнопки на экране</p>
+  <button class="b" onclick="st('bot')">🤖 ПРОТИВ БОТА</button>
+  <button class="b p" onclick="mkR()">🌐 СОЗДАТЬ КОМНАТУ</button>
+  <button class="b sec" onclick="jS.style.display='flex';mS.style.display='none'">🔑 ВОЙТИ ПО КОДУ</button>
 </div>
-<div id="waitScreen" class="ov" style="display:none">
-  <h1>КОМНАТА СОЗДАНА</h1>
-  <p>Отправь код другу:</p>
-  <div id="codeBox">....</div>
-  <button id="bBack1" class="sec">ОТМЕНА</button>
+<div id="wS" class="s" style="display:none">
+  <h1>КОД КОМНАТЫ</h1><div id="cSh" style="font-size:34px;font-weight:bold;color:#fc0;letter-spacing:6px;margin:8px 0">....</div>
+  <p id="nSt" style="color:#0fc">Подключение...</p><button class="b sec" onclick="location.reload()">ОТМЕНА</button>
 </div>
-<div id="joinScreen" class="ov" style="display:none">
-  <h1>ВХОД В БОЙ</h1>
-  <input id="codeInput" maxlength="4" placeholder="ABCD">
-  <button id="bConnect">В БОЙ</button>
-  <button id="bBack2" class="sec">НАЗАД</button>
+<div id="jS" class="s" style="display:none">
+  <h1>ВХОД ПО КОДУ</h1><input id="cIn" maxlength="4" placeholder="ABCD"><p id="jSt" style="color:#fc0"></p>
+  <button class="b" onclick="jnR()">В БОЙ</button><button class="b sec" onclick="location.reload()">НАЗАД</button>
 </div>
-<div id="overScreen" class="ov" style="display:none">
-  <h1 id="winTitle">ПОБЕДА!</h1>
-  <button id="bBack3">В МЕНЮ</button>
-</div>
-<div id="fireBtn">🔥</div>
-<canvas id="c"></canvas>
+<div id="oS" class="s" style="display:none"><h1 id="oT">ПОБЕДА!</h1><button class="b" onclick="location.reload()">ЕЩЁ РАЗ</button></div>
+<div id="dp"><div></div><div class="d" ontouchstart="k.U=1" ontouchend="k.U=0">⬆️</div><div></div><div class="d" ontouchstart="k.L=1" ontouchend="k.L=0">⬅️</div><div class="d" ontouchstart="k.D=1" ontouchend="k.D=0">⬇️</div><div class="d" ontouchstart="k.R=1" ontouchend="k.R=0">➡️</div></div>
+<div id="fb" ontouchstart="sh()">🔥</div>
 <script>
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
-const c=document.getElementById('c'),ctx=c.getContext('2d'),VW=400,VH=650;
-let W,H,mode='menu',peer=null,conn=null,roomCode='',bullets=[],keys={},joy={active:0,x:0,y:0,dx:0,dy:0};
-let t1={x:200,y:560,a:-Math.PI/2,hp:3,col:'#0fc',cd:0};
-let t2={x:200,y:90,a:Math.PI/2,hp:3,col:'#f0a',cd:0};
-const walls=[{x:90,y:230,w:80,h:20},{x:230,y:230,w:80,h:20},{x:90,y:400,w:80,h:20},{x:230,y:400,w:80,h:20},{x:175,y:310,w:50,h:30}];
-
-function rsz(){W=c.width=innerWidth;H=c.height=innerHeight}onresize=rsz;rsz();
-function hideAll(){['menu','waitScreen','joinScreen','overScreen'].forEach(i=>document.getElementById(i).style.display='none')}
-function back(){if(peer){peer.destroy();peer=null}conn=null;mode='menu';fireBtn.style.display='none';hideAll();menu.style.display='flex'}
-function initMatch(m){
-  hideAll();mode=m;bullets=[];fireBtn.style.display='flex';
-  Object.assign(t1,{x:200,y:560,a:-Math.PI/2,hp:3,cd:0});
-  Object.assign(t2,{x:200,y:90,a:Math.PI/2,hp:3,cd:0});
+const tch='ontouchstart' in window||navigator.maxTouchPoints>0,c=document.getElementById('c'),x=c.getContext('2d'),VW=400,VH=680;
+let W,H,gm='m',sb='bot',bu=[],k={},cl=null,rm='',rl='';
+let t1={x:200,y:580,a:-1.57,hp:3,cd:0},t2={x:200,y:100,a:1.57,hp:3,cd:0};
+const wl=[{x:85,y:230,w:85,h:20},{x:230,y:230,w:85,h:20},{x:85,y:420,w:85,h:20},{x:230,y:420,w:85,h:20},{x:175,y:325,w:50,h:25}];
+  const rsz=()=>{W=c.width=innerWidth;H=c.height=innerHeight};onresize=rsz;rsz();
+function st(m){sb=m;gm='p';['mS','wS','jS','oS'].forEach(i=>document.getElementById(i).style.display='none');if(tch){dp.style.display='grid';fb.style.display='flex'}bu=[];t1={x:200,y:580,a:-1.57,hp:3,cd:0};t2={x:200,y:100,a:1.57,hp:3,cd:0}}
+function mkR(){mS.style.display='none';wS.style.display='flex';const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';rm=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');cSh.innerText=rm;rl='H';net(()=>{nSt.innerText='✅ Ждём друга...';cl.subscribe(tk26/${rm}/H)})}
+function jnR(){const cd=cIn.value.trim().toUpperCase();if(cd.length<4)return;rm=cd;rl='G';jSt.innerText='Входим...';net(()=>cl.subscribe(tk26/${rm}/G,()=>cl.publish(tk26/${rm}/H,'{"t":"j"}')))}
+function net(cb){cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt');cl.on('connect',cb);cl.on('message',(t,m)=>{const d=JSON.parse(m.toString());if(rl==='H'&&d.t==='j'){cl.publish(tk26/${rm}/G,'{"t":"s"}');st('H')}else if(rl==='G'&&d.t==='s')st('G');else{if(d.t){t2.x=VW-d.t.x;t2.y=VH-d.t.y;t2.a=d.t.a+3.14}if(d.s)bu.push({x:VW-d.s.x,y:VH-d.s.y,vx:-d.s.vx,vy:-d.s.vy,o:2,b:1});if(d.h){t1.hp--;if(t1.hp<=0)end(0)}}})}
+const snd=o=>{if(cl?.connected)cl.publish(tk26/${rm}/${rl==='H'?'G':'H'},JSON.stringify(o))};
+function sh(){if(t1.cd>0||gm!=='p')return;t1.cd=22;const bx=t1.x+Math.cos(t1.a)*22,by=t1.y+Math.sin(t1.a)*22,vx=Math.cos(t1.a)*7,vy=Math.sin(t1.a)*7;bu.push({x:bx,y:by,vx,vy,o:1,b:1});snd({s:{x:bx,y:by,vx,vy}})}
+const end=w=>{gm='o';dp.style.display=fb.style.display='none';oT.innerText=w?'🏆 ПОБЕДА!':'💥 ТАНК ПОДБИТ!';oS.style.display='flex'};
+const hW=(x,y,r)=>wl.some(w=>x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h);
+onkeydown=e=>{if(e.code==='ArrowUp'e.code==='KeyW')k.U=1;if(e.code==='ArrowDown'e.code==='KeyS')k.D=1;if(e.code==='ArrowLeft'e.code==='KeyA')k.L=1;if(e.code==='ArrowRight'e.code==='KeyD')k.R=1;if(e.code==='Space')sh()};
+onkeyup=e=>{if(e.code==='ArrowUp'e.code==='KeyW')k.U=0;if(e.code==='ArrowDown'e.code==='KeyS')k.D=0;if(e.code==='ArrowLeft'e.code==='KeyA')k.L=0;if(e.code==='ArrowRight'e.code==='KeyD')k.R=0};
+onmousedown=e=>{if(e.target.tagName!=='BUTTON')sh()};
+function loop(){
+  requestAnimationFrame(loop);x.fillStyle='#070a14';x.fillRect(0,0,W,H);if(gm!=='p')return;
+  if(t1.cd>0)t1.cd--;if(t2.cd>0)t2.cd--;let mx=(k.R?1:0)-(k.L?1:0),my=(k.D?1:0)-(k.U?1:0);
+  if(mx||my){t1.a=Math.atan2(my,mx);const nx=Math.max(18,Math.min(VW-18,t1.x+mx*3)),ny=Math.max(18,Math.min(VH-18,t1.y+my*3));if(!hW(nx,t1.y,15))t1.x=nx;if(!hW(t1.x,ny,15))t1.y=ny}
+  snd({t:t1});
+  if(sb==='bot'){const a=Math.atan2(t1.y-t2.y,t1.x-t2.x);t2.a=a;const nx=t2.x+Math.cos(a)*1.5,ny=t2.y+Math.sin(a)*1.5;if(!hW(nx,t2.y,15))t2.x=nx;if(!hW(t2.x,ny,15))t2.y=ny;if(Math.random()<.025&&t2.cd===0){t2.cd=30;bu.push({x:t2.x+Math.cos(a)*22,y:t2.y+Math.sin(a)*22,vx:Math.cos(a)*6.5,vy:Math.sin(a)*6.5,o:2,b:1})}}
+  bu=bu.filter(b=>{b.x+=b.vx;b.y+=b.vy;if(b.x<5b.x>VW-5){if(b.b--)b.vx*=-1;else return false}if(b.y<5b.y>VH-5){if(b.b--)b.vy*=-1;else return false}if(hW(b.x,b.y,4))return false;if(b.o===1&&Math.hypot(b.x-t2.x,b.y-t2.y)<18){t2.hp--;snd({h:1});if(t2.hp<=0)end(1);return false}if(b.o===2&&sb==='bot'&&Math.hypot(b.x-t1.x,b.y-t1.y)<18){t1.hp--;if(t1.hp<=0)end(0);return false}return true});
+  const s=Math.min(W/VW,H/VH);x.save();x.translate((W-VW*s)/2,(H-VH*s)/2);x.scale(s,s);
+  x.fillStyle='#1b223d';wl.forEach(w=>{x.fillRect(w.x,w.y,w.w,w.h);x.strokeStyle='#0fc';x.strokeRect(w.x,w.y,w.w,w.h)});
+  [[t1,'#0fc'],[t2,'#f0a']].forEach(([t,col])=>{x.save();x.translate(t.x,t.y);x.rotate(t.a);x.fillStyle=col;x.fillRect(-14,-12,28,24);x.fillStyle='#fff';x.fillRect(0,-3,20,6);x.restore();for(let i=0;i<t.hp;i++){x.fillStyle=col;x.fillRect(t.x-14+i*10,t.y-22,8,4)}});
+  x.fillStyle='#fc0';bu.forEach(b=>{x.beginPath();x.arc(b.x,b.y,4,0,7);x.fill()});x.restore();
 }
-bBot.onclick=()=>initMatch('bot');
-bBack1.onclick=bBack2.onclick=bBack3.onclick=back;
-fireBtn.ontouchstart=fireBtn.onclick=()=>shoot(t1);
-bCreate.onclick=()=>{
-  hideAll();waitScreen.style.display='flex';
-  const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  roomCode=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');
-  codeBox.innerText=roomCode;
-  if(peer)peer.destroy();peer=new Peer('neon-tank-'+roomCode);
-  peer.on('connection',cn=>{conn=cn;setup('host')});
-};
-bJoin.onclick=()=>{hideAll();joinScreen.style.display='flex';codeInput.value=''};
-bConnect.onclick=()=>{
-  const code=codeInput.value.trim().toUpperCase();if(code.length<4)return;roomCode=code;
-  if(peer)peer.destroy();peer=new Peer();
-  peer.on('open',()=>{conn=peer.connect('neon-tank-'+roomCode);setup('guest')});
-};
-function setup(role){
-  conn.on('open',()=>initMatch(role));
-  conn.on('data',d=>{
-    if(d.pos){t2.x=VW-d.pos.x;t2.y=VH-d.pos.y;t2.a=d.pos.a+Math.PI}
-    if(d.shot)bullets.push({x:VW-d.shot.x,y:VH-d.shot.y,vx:-d.shot.vx,vy:-d.shot.vy,own:2,b:1});
-    if(d.hit){t1.hp--;if(t1.hp<=0)end(false)}
-  });
-  conn.on('close',()=>{alert('Соперник вышел');back()});
-}
-function shoot(t){
-  if(t.cd>0mode==='menu'mode==='over')return;
-  t.cd=25;
-  const bx=t.x+Math.cos(t.a)*22,by=t.y+Math.sin(t.a)*22,vx=Math.cos(t.a)*7,vy=Math.sin(t.a)*7;
-  bullets.push({x:bx,y:by,vx,vy,own:t===t1?1:2,b:1});
-  if(conn?.open&&t===t1)conn.send({shot:{x:bx,y:by,vx,vy}});
-}
-function end(win){mode='over';fireBtn.style.display='none';winTitle.innerText=win?'🏆 ПОБЕДА!':'💥 ТАНК УНИЧТОЖЕН';winTitle.style.color=win?'#0fc':'#f36';overScreen.style.display='flex'}
-onkeydown=e=>{keys[e.code]=1;if(e.code==='Space')shoot(t1)};
-onkeyup=e=>keys[e.code]=0;
-ontouchstart=e=>{
-  const touch=e.touches[0];
-  if(touch.clientX<W*.65&&e.target.id!=='fireBtn'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){
-    joy={active:1,x:touch.clientX,y:touch.clientY,dx:0,dy:0};
-  }
-};
-ontouchmove=e=>{if(!joy.active)return;const touch=e.touches[0];joy.dx=touch.clientX-joy.x;joy.dy=touch.clientY-joy.y};
-ontouchend=()=>{joy.active=0;joy.dx=0;joy.dy=0};
-function hitWall(x,y,r){return walls.some(w=>x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)}
-function update(){
-  if(mode==='menu'||mode==='over')return;
-  if(t1.cd>0)t1.cd--;if(t2.cd>0)t2.cd--;
-  let mx=0,my=0;
-  if(keys['ArrowLeft']keys['KeyA'])mx=-1;if(keys['ArrowRight']keys['KeyD'])mx=1;
-  if(keys['ArrowUp']keys['KeyW'])my=-1;if(keys['ArrowDown']keys['KeyS'])my=1;
-  if(joy.active&&Math.hypot(joy.dx,joy.dy)>8){const a=Math.atan2(joy.dy,joy.dx);mx=Math.cos(a);my=Math.sin(a)}
-  if(mx||my){
-    t1.a=Math.atan2(my,mx);
-    const nx=Math.max(18,Math.min(VW-18,t1.x+mx*3)),ny=Math.max(18,Math.min(VH-18,t1.y+my*3));
-    if(!hitWall(nx,t1.y,15))t1.x=nx;
-    if(!hitWall(t1.x,ny,15))t1.y=ny;
-  }
-  if(conn?.open)conn.send({pos:{x:t1.x,y:t1.y,a:t1.a}});
-  if(mode==='bot'){
-    const a=Math.atan2(t1.y-t2.y,t1.x-t2.x);t2.a=a;
-    const nx=t2.x+Math.cos(a)*1.6,ny=t2.y+Math.sin(a)*1.6;
-    if(!hitWall(nx,t2.y,15))t2.x=nx;if(!hitWall(t2.x,ny,15))t2.y=ny;
-    if(Math.random()<.03)shoot(t2);
-  }
-  bullets=bullets.filter(b=>{
-    b.x+=b.vx;b.y+=b.vy;
-    if(b.x<5||b.x>VW-5){if(b.b--){b.vx*=-1}else return false}
-    if(b.y<5||b.y>VH-5){if(b.b--){b.vy*=-1}else return false}
-    if(hitWall(b.x,b.y,4))return false;
-    if(b.own===1&&Math.hypot(b.x-t2.x,b.y-t2.y)<18){t2.hp--;if(conn?.open)conn.send({hit:1});if(t2.hp<=0)end(true);return false}
-    if(b.own===2&&mode==='bot'&&Math.hypot(b.x-t1.x,b.y-t1.y)<18){t1.hp--;if(t1.hp<=0)end(false);return false}
-    return true;
-  });
-}
-function drawTank(t){
-  ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);
-  ctx.fillStyle=t.col;ctx.fillRect(-15,-13,30,26);
-  ctx.fillStyle='#fff';ctx.fillRect(0,-3,22,6);ctx.restore();
-  for(let i=0;i<t.hp;i++){ctx.fillStyle=t.col;ctx.fillRect(t.x-15+i*11,t.y-24,8,4)}
-}
-function draw(){
-  ctx.fillStyle='#080a14';ctx.fillRect(0,0,W,H);
-  const sc=Math.min(W/VW,H/VH);
-  ctx.save();ctx.translate((W-VW*sc)/2,(H-VH*sc)/2);ctx.scale(sc,sc);
-  ctx.strokeStyle='#181e36';ctx.lineWidth=3;ctx.strokeRect(2,2,VW-4,VH-4);
-  ctx.fillStyle='#1b223d';walls.forEach(w=>{ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle='#0fc';ctx.lineWidth=1;ctx.strokeRect(w.x,w.y,w.w,w.h)});
-  drawTank(t1);drawTank(t2);
-  ctx.fillStyle='#fc0';bullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill()});
-  ctx.restore();
-}
-function loop(){update();draw();requestAnimationFrame(loop)}loop();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
