@@ -2,140 +2,74 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Неоновый Пинг-Понг</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🏓 Пинг-Понг</title>
 <script src="https://telegram.org"></script>
-<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
-body{margin:0;background:#080a14;overflow:hidden;font-family:sans-serif;color:#fff}
+body{margin:0;background:#070a14;color:#fff;font-family:sans-serif;overflow:hidden;height:100vh}
 canvas{display:block;width:100vw;height:100vh}
-.ov{position:absolute;inset:0;background:rgba(8,10,20,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:10}
-h1{font-size:30px;margin:0 0 10px;color:#0fc;text-shadow:0 0 15px #0fc}
-p{color:#a0a8c0;margin:0 0 20px;max-width:300px}
-button{width:250px;padding:14px;margin:6px 0;font-size:17px;font-weight:bold;color:#080a14;background:#0fc;border:none;border-radius:12px;cursor:pointer}
-button.sec{background:#181e36;color:#0fc;border:2px solid #0fc}
-button.pink{background:#f0a;color:#fff}
-input{width:250px;padding:12px;font-size:22px;text-align:center;border-radius:12px;border:2px solid #0fc;background:#101426;color:#fff;margin-bottom:10px;letter-spacing:4px;text-transform:uppercase}
-#codeBox{font-size:34px;font-weight:bold;color:#fc0;letter-spacing:6px;margin:10px 0 20px}
+#hm{position:fixed;top:10px;left:10px;z-index:50;padding:7px 12px;background:#101426;border:1.5px solid #0fc;color:#0fc;border-radius:9px;font-weight:bold;text-decoration:none;font-size:14px}
+.s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:20;background:rgba(7,10,20,.94);text-align:center}
+h1{font-size:24px;margin:0 0 8px;color:#0fc}p{color:#a0a8c0;margin:0 0 14px;font-size:13px;max-width:290px}
+.b{width:240px;padding:12px;margin:4px 0;font-size:15px;font-weight:bold;color:#070a14;background:#0fc;border:none;border-radius:11px;cursor:pointer}
+.b.y{background:#fc0}.b.p{background:#f0a;color:#fff}.b.sec{background:#151c33;color:#0fc;border:2px solid #0fc}
+input{width:240px;padding:10px;font-size:22px;text-align:center;border-radius:11px;border:2px solid #0fc;background:#101426;color:#fff;margin:6px 0;letter-spacing:5px;text-transform:uppercase}
 </style>
 </head>
 <body>
-<div id="menu" class="ov">
-  <h1>НЕОНОВЫЙ ПОНГ</h1>
-  <p>Дуэль против ИИ или онлайн с другом по коду!</p>
-  <button id="bBot">🤖 ПРОТИВ БОТА</button>
-  <button id="bCreate" class="pink">🌐 СОЗДАТЬ КОМНАТУ</button>
-  <button id="bJoin" class="sec">🔑 ВОЙТИ ПО КОДУ</button>
+<a id="hm" href="hub.html?v=7">🏠 Меню</a><canvas id="c"></canvas>
+<div id="mS" class="s">
+  <h1>🏓 НЕОНОВЫЙ ПОНГ</h1><p>ПК: мышь или стрелки • Телефон: пальцем по экрану</p>
+  <button class="b" onclick="st('bot')">🤖 ПРОТИВ БОТА</button>
+  <button class="b y" onclick="st('loc')">👥 ВДВОЁМ НА 1 ЭКРАНЕ</button>
+  <button class="b p" onclick="mkR()">🌐 СОЗДАТЬ КОМНАТУ</button>
+  <button class="b sec" onclick="jS.style.display='flex';mS.style.display='none'">🔑 ВОЙТИ ПО КОДУ</button>
 </div>
-<div id="waitScreen" class="ov" style="display:none">
-  <h1>КОМНАТА СОЗДАНА</h1>
-  <p>Отправь этот код другу:</p>
-  <div id="codeBox">....</div>
-  <button id="bBack1" class="sec">ОТМЕНА</button>
+<div id="wS" class="s" style="display:none">
+  <h1>КОД КОМНАТЫ</h1><div id="cSh" style="font-size:34px;font-weight:bold;color:#fc0;letter-spacing:6px;margin:8px 0">....</div>
+  <p id="nSt" style="color:#0fc">Подключение...</p><button class="b sec" onclick="location.reload()">ОТМЕНА</button>
 </div>
-<div id="joinScreen" class="ov" style="display:none">
-  <h1>ВХОД В ИГРУ</h1>
-  <p>Введи 4-значный код комнаты:</p>
-  <input id="codeInput" maxlength="4" placeholder="ABCD">
-  <button id="bConnect">ПОДКЛЮЧИТЬСЯ</button>
-  <button id="bBack2" class="sec">НАЗАД</button>
+<div id="jS" class="s" style="display:none">
+  <h1>ВХОД ПО КОДУ</h1><input id="cIn" maxlength="4" placeholder="ABCD"><p id="jSt" style="color:#fc0"></p>
+  <button class="b" onclick="jnR()">ПОДКЛЮЧИТЬСЯ</button><button class="b sec" onclick="location.reload()">НАЗАД</button>
 </div>
-<div id="overScreen" class="ov" style="display:none">
-  <h1 id="winTitle">ПОБЕДА!</h1>
-  <p id="finalScore">Счёт: 7 : 4</p>
-  <button id="bRematch">СНОВА</button>
-  <button id="bBack3" class="sec">В МЕНЮ</button>
+<div id="oS" class="s" style="display:none">
+  <h1 id="oT">ПОБЕДА!</h1><p id="oP"></p><button class="b" onclick="location.reload()">ЕЩЁ РАЗ</button>
 </div>
-<canvas id="c"></canvas>
 <script>
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
-const c=document.getElementById('c'),ctx=c.getContext('2d'),VW=400,VH=700;
-let W,H,mode='menu',peer=null,conn=null,roomCode='',p1X=200,p2X=200,padW=86,s1=0,s2=0,parts=[];
-let ball={x:200,y:350,vx:4,vy:5,r:9};
-function rsz(){W=c.width=innerWidth;H=c.height=innerHeight}onresize=rsz;rsz();
-function hideAll(){['menu','waitScreen','joinScreen','overScreen'].forEach(i=>document.getElementById(i).style.display='none')}
-function back(){if(peer){peer.destroy();peer=null}conn=null;mode='menu';hideAll();menu.style.display='flex'}
-function resetBall(d=1){ball.x=VW/2;ball.y=VH/2;const a=(Math.random()-.5)*1.1,s=6.2;ball.vx=Math.sin(a)*s;ball.vy=Math.cos(a)*s*d}
-function startBot(){hideAll();mode='bot';s1=0;s2=0;p1X=200;p2X=200;resetBall(1)}
-
-bBot.onclick=startBot;
-bBack1.onclick=bBack2.onclick=bBack3.onclick=back;
-bCreate.onclick=()=>{
-  hideAll();waitScreen.style.display='flex';
-  const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  roomCode=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');
-  codeBox.innerText=roomCode;
-  if(peer)peer.destroy();peer=new Peer('neon-pong-'+roomCode);
-  peer.on('connection',cn=>{conn=cn;setup('host')});
-};
-bJoin.onclick=()=>{hideAll();joinScreen.style.display='flex';codeInput.value=''};
-bConnect.onclick=()=>{
-  const code=codeInput.value.trim().toUpperCase();if(code.length<4)return;roomCode=code;
-  if(peer)peer.destroy();peer=new Peer();
-  peer.on('open',()=>{conn=peer.connect('neon-pong-'+roomCode);setup('guest')});
-};
-bRematch.onclick=()=>{
-  if(conn?.open){conn.send({rematch:true});hideAll();s1=0;s2=0;mode=peer.id.includes(roomCode)?'host':'guest';if(mode==='host')resetBall(1)}
-  else startBot();
-};
-function setup(role){
-  conn.on('open',()=>{hideAll();mode=role;s1=0;s2=0;p1X=200;p2X=200;if(role==='host')resetBall(1)});
-  conn.on('data',d=>{
-    if(mode==='host'&&d.x!==undefined)p2X=VW-d.x;
-    if(mode==='guest'){
-      if(d.p1X!==undefined)p2X=VW-d.p1X;
-      if(d.ball){ball.x=VW-d.ball.x;ball.y=VH-d.ball.y}
-      if(d.s1!==undefined){s1=d.s2;s2=d.s1}
-      if(d.over)endGame(d.s2>d.s1);
-    }
-    if(d.rematch){hideAll();s1=0;s2=0;if(mode==='host')resetBall(1)}
-  });
-  conn.on('close',()=>{alert('Соперник вышел');back()});
-}
-function movePad(cx){
-  const sc=Math.min(W/VW,H/VH),ox=(W-VW*sc)/2;
-  p1X=Math.max(padW/2,Math.min(VW-padW/2,(cx-ox)/sc));
-  if(mode==='guest'&&conn?.open)conn.send({x:p1X});
-}
-ontouchmove=e=>movePad(e.touches[0].clientX);
-ontouchstart=e=>{if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT')movePad(e.touches[0].clientX)};
-onmousemove=e=>{if(mode!=='menu'&&mode!=='over')movePad(e.clientX)};
-function spark(x,y,col){for(let i=0;i<10;i++)parts.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,l:1,col})}
-function endGame(win){mode='over';winTitle.innerText=win?'🏆 ПОБЕДА!':'💥 ПОРАЖЕНИЕ';winTitle.style.color=win?'#0fc':'#f36';finalScore.innerText=Счёт: ${s1} : ${s2};overScreen.style.display='flex'}
-function update(){
-  if(mode==='bot'||mode==='host'){
-    if(mode==='bot'){const t=ball.vy<0?ball.x:VW/2;p2X+=(t-p2X)*.085;p2X=Math.max(padW/2,Math.min(VW-padW/2,p2X))}
-    ball.x+=ball.vx;ball.y+=ball.vy;
-    if(ball.x<ball.r||ball.x>VW-ball.r){ball.vx*=-1;ball.x=Math.max(ball.r,Math.min(VW-ball.r,ball.x));spark(ball.x,ball.y,'#0fc')}
-    if(ball.vy>0&&ball.y+ball.r>=VH-45&&ball.y-ball.r<=VH-30&&Math.abs(ball.x-p1X)<padW/2+ball.r){
-      const h=(ball.x-p1X)/(padW/2),s=Math.min(13,Math.hypot(ball.vx,ball.vy)*1.05);
-      ball.vx=h*s*.85;ball.vy=-Math.sqrt(Math.max(16,s*s-ball.vx*ball.vx));spark(ball.x,ball.y,'#0fc');
-    }
-    if(ball.vy<0&&ball.y-ball.r<=45&&ball.y+ball.r>=30&&Math.abs(ball.x-p2X)<padW/2+ball.r){
-      const h=(ball.x-p2X)/(padW/2),s=Math.min(13,Math.hypot(ball.vx,ball.vy)*1.05);
-      ball.vx=h*s*.85;ball.vy=Math.sqrt(Math.max(16,s*s-ball.vx*ball.vx));spark(ball.x,ball.y,'#f0a');
-    }
-    if(ball.y>VH+20){s2++;spark(ball.x,VH-10,'#f36');if(s2>=7)endGame(false);else resetBall(-1)}
-    else if(ball.y<-20){s1++;spark(ball.x,10,'#0fc');if(s1>=7)endGame(true);else resetBall(1)}
-    if(mode==='host'&&conn?.open)conn.send({p1X,ball,s1,s2,over:mode==='over'});
+const c=document.getElementById('c'),x=c.getContext('2d'),VW=400,VH=680;
+let W,H,gm='m',sb='bot',p1=200,p2=200,s1=0,s2=0,bl={x:200,y:340,vx:4.5,vy:5.5},k={},cl=null,rm='',rl='';
+const rsz=()=>{W=c.width=innerWidth;H=c.height=innerHeight};onresize=rsz;rsz();
+function st(m){sb=m;gm='p';['mS','wS','jS','oS'].forEach(i=>document.getElementById(i).style.display='none');p1=200;p2=200;s1=0;s2=0;bl={x:200,y:340,vx:4.5,vy:5.5}}
+function mkR(){mS.style.display='none';wS.style.display='flex';const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';rm=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');cSh.innerText=rm;rl='H';net(()=>{nSt.innerText='✅ Ждём друга...';cl.subscribe(pg26/${rm}/H)})}
+function jnR(){const cd=cIn.value.trim().toUpperCase();if(cd.length<4)return;rm=cd;rl='G';jSt.innerText='Входим...';net(()=>cl.subscribe(pg26/${rm}/G,()=>cl.publish(pg26/${rm}/H,'{"t":"j"}')))}
+function net(cb){cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt');cl.on('connect',cb);cl.on('message',(t,m)=>{const d=JSON.parse(m.toString());if(rl==='H'&&d.t==='j'){cl.publish(pg26/${rm}/G,'{"t":"s"}');st('H')}else if(rl==='G'&&d.t==='s')st('G');else if(sb==='H'&&d.x!==undefined)p2=VW-d.x;else
+ if(sb==='G'){if(d.p1!==undefined)p2=VW-d.p1;if(d.b){bl.x=VW-d.b.x;bl.y=VH-d.b.y}if(d.s1!==undefined){s1=d.s2;s2=d.s1}if(d.o){gm='o';oT.innerText=s1>s2?'🏆 ПОБЕДА!':'💥 ПОРАЖЕНИЕ';oP.innerText=${s1} : ${s2};oS.style.display='flex'}}})}
+const snd=o=>{if(cl?.connected)cl.publish(pg26/${rm}/${rl==='H'?'G':'H'},JSON.stringify(o))};
+onkeydown=e=>k[e.code]=1;onkeyup=e=>k[e.code]=0;
+onmousemove=e=>{if(gm==='p'){const s=Math.min(W/VW,H/VH),ox=(W-VW*s)/2;p1=Math.max(43,Math.min(VW-43,(e.clientX-ox)/s));if(sb==='G')snd({x:p1})}};
+ontouchmove=ontouchstart=e=>{if(gm!=='p')return;const s=Math.min(W/VW,H/VH),ox=(W-VW*s)/2,oy=(H-VH*s)/2;for(let t of e.touches){const vx=(t.clientX-ox)/s,vy=(t.clientY-oy)/s;if(sb==='loc'&&vy<VH/2)p2=Math.max(43,Math.min(VW-43,vx));else{p1=Math.max(43,Math.min(VW-43,vx));if(sb==='G')snd({x:p1})}}};
+function loop(){
+  requestAnimationFrame(loop);x.fillStyle='#070a14';x.fillRect(0,0,W,H);if(gm!=='p')return;
+  if(sb==='loc'){if(k.KeyA)p1=Math.max(43,p1-7);if(k.KeyD)p1=Math.min(VW-43,p1+7);if(k.ArrowLeft)p2=Math.max(43,p2-7);if(k.ArrowRight)p2=Math.min(VW-43,p2+7)}
+  else{if(k.ArrowLeftk.KeyA)p1=Math.max(43,p1-7);if(k.ArrowRightk.KeyD)p1=Math.min(VW-43,p1+7)}
+  if(sb!=='G'){
+    if(sb==='bot'){const t=bl.vy<0?bl.x:VW/2;p2+=(t-p2)*.085;p2=Math.max(43,Math.min(VW-43,p2))}
+    bl.x+=bl.vx;bl.y+=bl.vy;if(bl.x<9||bl.x>VW-9)bl.vx*=-1;
+    if(bl.vy>0&&bl.y>=VH-52&&bl.y<=VH-32&&Math.abs(bl.x-p1)<48){bl.vx=(bl.x-p1)*.16;bl.vy=-Math.min(12,Math.abs(bl.vy)*1.04)}
+    if(bl.vy<0&&bl.y<=52&&bl.y>=32&&Math.abs(bl.x-p2)<48){bl.vx=(bl.x-p2)*.16;bl.vy=Math.min(12,Math.abs(bl.vy)*1.04)}
+    if(bl.y>VH){s2++;bl={x:200,y:340,vx:4,vy:-5.5}}if(bl.y<0){s1++;bl={x:200,y:340,vx:4,vy:5.5}}
+    if(s1>=7||s2>=7){gm='o';if(sb==='H')snd({s1,s2,o:1});oT.innerText=s1>=7?'🏆 ПОБЕДА!':'💥 ПОРАЖЕНИЕ';oP.innerText=${s1} : ${s2};oS.style.display='flex';return}
+    if(sb==='H')snd({p1,b:bl,s1,s2});
   }
+  const s=Math.min(W/VW,H/VH);x.save();x.translate((W-VW*s)/2,(H-VH*s)/2);x.scale(s,s);
+  x.strokeStyle='#181e36';x.strokeRect(2,2,VW-4,VH-4);x.fillStyle='rgba(255,255,255,.15)';x.font='bold 64px sans-serif';x.textAlign='center';x.fillText(s2,VW/2,VH/2-35);x.fillText(s1,VW/2,VH/2+85);
+  x.fillStyle='#f0a';x.fillRect(p2-43,34,86,13);x.fillStyle='#0fc';x.fillRect(p1-43,VH-47,86,13);x.fillStyle='#fff';x.beginPath();x.arc(bl.x,bl.y,9,0,7);x.fill();x.restore();
 }
-function draw(){
-  ctx.fillStyle='#080a14';ctx.fillRect(0,0,W,H);
-  const sc=Math.min(W/VW,H/VH);
-  ctx.save();ctx.translate((W-VW*sc)/2,(H-VH*sc)/2);ctx.scale(sc,sc);
-  ctx.strokeStyle='#181e36';ctx.lineWidth=3;ctx.strokeRect(2,2,VW-4,VH-4);
-  ctx.setLineDash([12,12]);ctx.beginPath();ctx.moveTo(0,VH/2);ctx.lineTo(VW,VH/2);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='rgba(255,255,255,.12)';ctx.font='bold 72px sans-serif';ctx.textAlign='center';
-  ctx.fillText(s2,VW/2,VH/2-40);ctx.fillText(s1,VW/2,VH/2+95);
-  ctx.fillStyle='#f0a';ctx.fillRect(p2X-padW/2,32,padW,14);
-  ctx.fillStyle='#0fc';ctx.fillRect(p1X-padW/2,VH-46,padW,14);
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();
-  parts.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.l-=.04;ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,5,5);ctx.globalAlpha=1;if(p.l<=0)parts.splice(i,1)});
-  ctx.restore();
-}
-function loop(){update();draw();requestAnimationFrame(loop)}loop();
+requestAnimationFrame(loop);
 </script>
 </body>
-</html>
+</html>                                                                                                                                                                       
