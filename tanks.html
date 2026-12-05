@@ -1,14 +1,85 @@
-roomCode=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Кибер-Танчики</title>
+<script src="https://telegram.org"></script>
+<script src="https://unpkg.com"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;background:#080a14;overflow:hidden;font-family:sans-serif;color:#fff}
+canvas{display:block;width:100vw;height:100vh}
+.ov{position:absolute;inset:0;background:rgba(8,10,20,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:10}
+h1{font-size:30px;margin:0 0 10px;color:#0fc;text-shadow:0 0 15px #0fc}
+p{color:#a0a8c0;margin:0 0 20px;max-width:300px}
+button{width:250px;padding:14px;margin:6px 0;font-size:17px;font-weight:bold;color:#080a14;background:#0fc;border:none;border-radius:12px;cursor:pointer}
+button.sec{background:#181e36;color:#0fc;border:2px solid #0fc}
+button.pink{background:#f0a;color:#fff}
+input{width:250px;padding:12px;font-size:22px;text-align:center;border-radius:12px;border:2px solid #0fc;background:#101426;color:#fff;margin-bottom:10px;letter-spacing:4px;text-transform:uppercase}
+#codeBox{font-size:34px;font-weight:bold;color:#fc0;letter-spacing:6px;margin:10px 0 20px}
+#fireBtn{position:absolute;bottom:25px;right:25px;width:75px;height:75px;border-radius:50%;background:rgba(255,0,170,.35);border:2px solid #f0a;color:#fff;font-size:28px;display:none;align-items:center;justify-content:center;z-index:5}
+</style>
+</head>
+<body>
+<div id="menu" class="ov">
+  <h1>КИБЕР-ТАНЧИКИ</h1>
+  <p>Слева — джойстик, справа — огонь! Снаряды рикошетят от стен.</p>
+  <button id="bBot">🤖 ПРОТИВ БОТА</button>
+  <button id="bCreate" class="pink">🌐 СОЗДАТЬ КОМНАТУ</button>
+  <button id="bJoin" class="sec">🔑 ВОЙТИ ПО КОДУ</button>
+</div>
+<div id="waitScreen" class="ov" style="display:none">
+  <h1>КОМНАТА СОЗДАНА</h1>
+  <p>Отправь код другу:</p>
+  <div id="codeBox">....</div>
+  <button id="bBack1" class="sec">ОТМЕНА</button>
+</div>
+<div id="joinScreen" class="ov" style="display:none">
+  <h1>ВХОД В БОЙ</h1>
+  <input id="codeInput" maxlength="4" placeholder="ABCD">
+  <button id="bConnect">В БОЙ</button>
+  <button id="bBack2" class="sec">НАЗАД</button>
+</div>
+<div id="overScreen" class="ov" style="display:none">
+  <h1 id="winTitle">ПОБЕДА!</h1>
+  <button id="bBack3">В МЕНЮ</button>
+</div>
+<div id="fireBtn">🔥</div>
+<canvas id="c"></canvas>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+const c=document.getElementById('c'),ctx=c.getContext('2d'),VW=400,VH=650;
+let W,H,mode='menu',peer=null,conn=null,roomCode='',bullets=[],keys={},joy={active:0,x:0,y:0,dx:0,dy:0};
+let t1={x:200,y:560,a:-Math.PI/2,hp:3,col:'#0fc',cd:0};
+let t2={x:200,y:90,a:Math.PI/2,hp:3,col:'#f0a',cd:0};
+const walls=[{x:90,y:230,w:80,h:20},{x:230,y:230,w:80,h:20},{x:90,y:400,w:80,h:20},{x:230,y:400,w:80,h:20},{x:175,y:310,w:50,h:30}];
+
+function rsz(){W=c.width=innerWidth;H=c.height=innerHeight}onresize=rsz;rsz();
+function hideAll(){['menu','waitScreen','joinScreen','overScreen'].forEach(i=>document.getElementById(i).style.display='none')}
+function back(){if(peer){peer.destroy();peer=null}conn=null;mode='menu';fireBtn.style.display='none';hideAll();menu.style.display='flex'}
+function initMatch(m){
+  hideAll();mode=m;bullets=[];fireBtn.style.display='flex';
+  Object.assign(t1,{x:200,y:560,a:-Math.PI/2,hp:3,cd:0});
+  Object.assign(t2,{x:200,y:90,a:Math.PI/2,hp:3,cd:0});
+}
+bBot.onclick=()=>initMatch('bot');
+bBack1.onclick=bBack2.onclick=bBack3.onclick=back;
+fireBtn.ontouchstart=fireBtn.onclick=()=>shoot(t1);
+bCreate.onclick=()=>{
+  hideAll();waitScreen.style.display='flex';
+  const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  roomCode=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');
   codeBox.innerText=roomCode;
   if(peer)peer.destroy();peer=new Peer('neon-tank-'+roomCode);
   peer.on('connection',cn=>{conn=cn;setup('host')});
-}
-function showJoin(){hideAll();joinScreen.style.display='flex';codeInput.value=''}
-function joinRoom(){
+};
+bJoin.onclick=()=>{hideAll();joinScreen.style.display='flex';codeInput.value=''};
+bConnect.onclick=()=>{
   const code=codeInput.value.trim().toUpperCase();if(code.length<4)return;roomCode=code;
   if(peer)peer.destroy();peer=new Peer();
   peer.on('open',()=>{conn=peer.connect('neon-tank-'+roomCode);setup('guest')});
-}
+};
 function setup(role){
   conn.on('open',()=>initMatch(role));
   conn.on('data',d=>{
@@ -18,7 +89,6 @@ function setup(role){
   });
   conn.on('close',()=>{alert('Соперник вышел');back()});
 }
-
 function shoot(t){
   if(t.cd>0mode==='menu'mode==='over')return;
   t.cd=25;
@@ -27,7 +97,6 @@ function shoot(t){
   if(conn?.open&&t===t1)conn.send({shot:{x:bx,y:by,vx,vy}});
 }
 function end(win){mode='over';fireBtn.style.display='none';winTitle.innerText=win?'🏆 ПОБЕДА!':'💥 ТАНК УНИЧТОЖЕН';winTitle.style.color=win?'#0fc':'#f36';overScreen.style.display='flex'}
-
 onkeydown=e=>{keys[e.code]=1;if(e.code==='Space')shoot(t1)};
 onkeyup=e=>keys[e.code]=0;
 ontouchstart=e=>{
@@ -36,19 +105,12 @@ ontouchstart=e=>{
     joy={active:1,x:touch.clientX,y:touch.clientY,dx:0,dy:0};
   }
 };
-ontouchmove=e=>{
-  if(!joy.active)return;
-  const touch=e.touches[0];
-  joy.dx=touch.clientX-joy.x;joy.dy=touch.clientY-joy.y;
-};
+ontouchmove=e=>{if(!joy.active)return;const touch=e.touches[0];joy.dx=touch.clientX-joy.x;joy.dy=touch.clientY-joy.y};
 ontouchend=()=>{joy.active=0;joy.dx=0;joy.dy=0};
-
 function hitWall(x,y,r){return walls.some(w=>x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)}
-
 function update(){
   if(mode==='menu'||mode==='over')return;
   if(t1.cd>0)t1.cd--;if(t2.cd>0)t2.cd--;
-
   let mx=0,my=0;
   if(keys['ArrowLeft']keys['KeyA'])mx=-1;if(keys['ArrowRight']keys['KeyD'])mx=1;
   if(keys['ArrowUp']keys['KeyW'])my=-1;if(keys['ArrowDown']keys['KeyS'])my=1;
@@ -60,43 +122,33 @@ function update(){
     if(!hitWall(t1.x,ny,15))t1.y=ny;
   }
   if(conn?.open)conn.send({pos:{x:t1.x,y:t1.y,a:t1.a}});
-
   if(mode==='bot'){
     const a=Math.atan2(t1.y-t2.y,t1.x-t2.x);t2.a=a;
     const nx=t2.x+Math.cos(a)*1.6,ny=t2.y+Math.sin(a)*1.6;
     if(!hitWall(nx,t2.y,15))t2.x=nx;if(!hitWall(t2.x,ny,15))t2.y=ny;
     if(Math.random()<.03)shoot(t2);
   }
-
   bullets=bullets.filter(b=>{
     b.x+=b.vx;b.y+=b.vy;
     if(b.x<5||b.x>VW-5){if(b.b--){b.vx*=-1}else return false}
     if(b.y<5||b.y>VH-5){if(b.b--){b.vy*=-1}else return false}
     if(hitWall(b.x,b.y,4))return false;
-    if(b.own===1&&Math.hypot(b.x-t2.x,b.y-t2.y)<18){
-      t2.hp--;if(conn?.open)conn.send({hit:1});
-      if(t2.hp<=0)end(true);return false;
-    }
-    if(b.own===2&&mode==='bot'&&Math.hypot(b.x-t1.x,b.y-t1.y)<18){
-      t1.hp--;if(t1.hp<=0)end(false);return false;
-    }
+    if(b.own===1&&Math.hypot(b.x-t2.x,b.y-t2.y)<18){t2.hp--;if(conn?.open)conn.send({hit:1});if(t2.hp<=0)end(true);return false}
+    if(b.own===2&&mode==='bot'&&Math.hypot(b.x-t1.x,b.y-t1.y)<18){t1.hp--;if(t1.hp<=0)end(false);return false}
     return true;
   });
 }
-
 function drawTank(t){
   ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);
   ctx.fillStyle=t.col;ctx.fillRect(-15,-13,30,26);
-  ctx.fillStyle='#fff';ctx.fillRect(0,-3,22,6);
-  ctx.restore();
+  ctx.fillStyle='#fff';ctx.fillRect(0,-3,22,6);ctx.restore();
   for(let i=0;i<t.hp;i++){ctx.fillStyle=t.col;ctx.fillRect(t.x-15+i*11,t.y-24,8,4)}
 }
-
 function draw(){
   ctx.fillStyle='#080a14';ctx.fillRect(0,0,W,H);
   const sc=Math.min(W/VW,H/VH);
   ctx.save();ctx.translate((W-VW*sc)/2,(H-VH*sc)/2);ctx.scale(sc,sc);
-    ctx.strokeStyle='#181e36';ctx.lineWidth=3;ctx.strokeRect(2,2,VW-4,VH-4);
+  ctx.strokeStyle='#181e36';ctx.lineWidth=3;ctx.strokeRect(2,2,VW-4,VH-4);
   ctx.fillStyle='#1b223d';walls.forEach(w=>{ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle='#0fc';ctx.lineWidth=1;ctx.strokeRect(w.x,w.y,w.w,w.h)});
   drawTank(t1);drawTank(t2);
   ctx.fillStyle='#fc0';bullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill()});
