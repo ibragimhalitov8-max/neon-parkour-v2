@@ -24,28 +24,28 @@ input{width:250px;padding:12px;font-size:22px;text-align:center;border-radius:12
 <div id="menu" class="ov">
   <h1>НЕОНОВЫЙ ПОНГ</h1>
   <p>Дуэль против ИИ или онлайн с другом по коду!</p>
-  <button onclick="startBot()">🤖 ПРОТИВ БОТА</button>
-  <button class="pink" onclick="createRoom()">🌐 СОЗДАТЬ КОМНАТУ</button>
-  <button class="sec" onclick="showJoin()">🔑 ВОЙТИ ПО КОДУ</button>
+  <button id="bBot">🤖 ПРОТИВ БОТА</button>
+  <button id="bCreate" class="pink">🌐 СОЗДАТЬ КОМНАТУ</button>
+  <button id="bJoin" class="sec">🔑 ВОЙТИ ПО КОДУ</button>
 </div>
 <div id="waitScreen" class="ov" style="display:none">
   <h1>КОМНАТА СОЗДАНА</h1>
   <p>Отправь этот код другу:</p>
   <div id="codeBox">....</div>
-  <button class="sec" onclick="back()">ОТМЕНА</button>
+  <button id="bBack1" class="sec">ОТМЕНА</button>
 </div>
 <div id="joinScreen" class="ov" style="display:none">
   <h1>ВХОД В ИГРУ</h1>
   <p>Введи 4-значный код комнаты:</p>
   <input id="codeInput" maxlength="4" placeholder="ABCD">
-  <button onclick="joinRoom()">ПОДКЛЮЧИТЬСЯ</button>
-  <button class="sec" onclick="back()">НАЗАД</button>
+  <button id="bConnect">ПОДКЛЮЧИТЬСЯ</button>
+  <button id="bBack2" class="sec">НАЗАД</button>
 </div>
 <div id="overScreen" class="ov" style="display:none">
   <h1 id="winTitle">ПОБЕДА!</h1>
   <p id="finalScore">Счёт: 7 : 4</p>
-  <button onclick="rematch()">СНОВА</button>
-  <button class="sec" onclick="back()">В МЕНЮ</button>
+  <button id="bRematch">СНОВА</button>
+  <button id="bBack3" class="sec">В МЕНЮ</button>
 </div>
 <canvas id="c"></canvas>
 <script>
@@ -59,20 +59,26 @@ function back(){if(peer){peer.destroy();peer=null}conn=null;mode='menu';hideAll(
 function resetBall(d=1){ball.x=VW/2;ball.y=VH/2;const a=(Math.random()-.5)*1.1,s=6.2;ball.vx=Math.sin(a)*s;ball.vy=Math.cos(a)*s*d}
 function startBot(){hideAll();mode='bot';s1=0;s2=0;p1X=200;p2X=200;resetBall(1)}
 
-function createRoom(){
+bBot.onclick=startBot;
+bBack1.onclick=bBack2.onclick=bBack3.onclick=back;
+bCreate.onclick=()=>{
   hideAll();waitScreen.style.display='flex';
   const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   roomCode=Array.from({length:4},()=>ch[Math.floor(Math.random()*ch.length)]).join('');
   codeBox.innerText=roomCode;
   if(peer)peer.destroy();peer=new Peer('neon-pong-'+roomCode);
   peer.on('connection',cn=>{conn=cn;setup('host')});
-}
-function showJoin(){hideAll();joinScreen.style.display='flex';codeInput.value=''}
-function joinRoom(){
+};
+bJoin.onclick=()=>{hideAll();joinScreen.style.display='flex';codeInput.value=''};
+bConnect.onclick=()=>{
   const code=codeInput.value.trim().toUpperCase();if(code.length<4)return;roomCode=code;
   if(peer)peer.destroy();peer=new Peer();
   peer.on('open',()=>{conn=peer.connect('neon-pong-'+roomCode);setup('guest')});
-}
+};
+bRematch.onclick=()=>{
+  if(conn?.open){conn.send({rematch:true});hideAll();s1=0;s2=0;mode=peer.id.includes(roomCode)?'host':'guest';if(mode==='host')resetBall(1)}
+  else startBot();
+};
 function setup(role){
   conn.on('open',()=>{hideAll();mode=role;s1=0;s2=0;p1X=200;p2X=200;if(role==='host')resetBall(1)});
   conn.on('data',d=>{
@@ -97,10 +103,6 @@ ontouchstart=e=>{if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT')move
 onmousemove=e=>{if(mode!=='menu'&&mode!=='over')movePad(e.clientX)};
 function spark(x,y,col){for(let i=0;i<10;i++)parts.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,l:1,col})}
 function endGame(win){mode='over';winTitle.innerText=win?'🏆 ПОБЕДА!':'💥 ПОРАЖЕНИЕ';winTitle.style.color=win?'#0fc':'#f36';finalScore.innerText=Счёт: ${s1} : ${s2};overScreen.style.display='flex'}
-function rematch(){
-  if(conn?.open){conn.send({rematch:true});hideAll();s1=0;s2=0;mode=peer.id.includes(roomCode)?'host':'guest';if(mode==='host')resetBall(1)}
-  else startBot();
-}
 function update(){
   if(mode==='bot'||mode==='host'){
     if(mode==='bot'){const t=ball.vy<0?ball.x:VW/2;p2X+=(t-p2X)*.085;p2X=Math.max(padW/2,Math.min(VW-padW/2,p2X))}
